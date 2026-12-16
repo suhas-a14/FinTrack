@@ -1,0 +1,1 @@
+export const paymentPaths = { '/payments': { get: { tags: ['Payments'], security: [{ bearerAuth: [] }], summary: 'List payments', responses: { 200: { description: 'Payment list' } } }, post: { tags: ['Payments'], security: [{ bearerAuth: [] }], summary: 'Record a partial or full payment', responses: { 201: { description: 'Payment recorded' } } } } };

@@ -1,0 +1,4 @@
+import { Router } from 'express'; import {param,body} from 'express-validator';
+import * as controller from './trustLevel.controller.js'; import {validateRequest} from '../../shared/middleware/validateRequest.js';
+import {wrapRouteHandlers} from '../../shared/utils/routeHandlers.js';
+const router=Router();const handlers=wrapRouteHandlers(controller); router.get('/',handlers.list); router.get('/monitoring',handlers.monitoring); router.get('/customers/:customerId/history',[param('customerId').isMongoId()],validateRequest,handlers.history); router.patch('/customers/:customerId',[param('customerId').isMongoId(),body('trustLevel').isIn(['Bronze','Silver','Gold'])],validateRequest,handlers.update); router.patch('/customers/:customerId/credit-limit',[param('customerId').isMongoId(),body('creditLimit').isFloat({min:0})],validateRequest,handlers.setLimit); export default router;

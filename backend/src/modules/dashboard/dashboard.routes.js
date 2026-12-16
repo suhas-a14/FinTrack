@@ -1,0 +1,1 @@
+import { Router } from 'express'; import { get } from './dashboard.controller.js'; import { asyncHandler } from '../../shared/middleware/asyncHandler.js'; const router=Router(); router.get('/',asyncHandler(get)); export default router;

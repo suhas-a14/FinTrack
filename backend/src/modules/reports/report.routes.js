@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { query } from 'express-validator';
+import { report, customRange } from './report.controller.js';
+import { validateRequest } from '../../shared/middleware/validateRequest.js';
+import { paginationRules } from '../../shared/middleware/paginationValidation.js';
+import { asyncHandler } from '../../shared/middleware/asyncHandler.js';
+const router=Router();
+const dateRule=name=>query(name).isString().matches(/^\d{4}-\d{2}-\d{2}$/).bail().custom(value=>{const date=new Date(`${value}T00:00:00.000Z`);return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;}).withMessage('Date must be a valid YYYY-MM-DD calendar date');
+const validDate=value=>{const date=new Date(`${value}T00:00:00.000Z`);return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;};
+const dateRangeRules=[query('startDate').optional().isString().matches(/^\d{4}-\d{2}-\d{2}$/).bail().custom(validDate).withMessage('startDate must be a valid YYYY-MM-DD date'),query('endDate').optional().isString().matches(/^\d{4}-\d{2}-\d{2}$/).bail().custom(validDate).withMessage('endDate must be a valid YYYY-MM-DD date'),query('endDate').if(query('startDate').exists()).custom((end,{req})=>!end||end>=req.query.startDate).withMessage('endDate cannot be earlier than startDate'),query('endDate').if(query('startDate').exists()).custom((end,{req})=>!end||(Date.parse(`${end}T00:00:00Z`)-Date.parse(`${req.query.startDate}T00:00:00Z`))<=3660*86400000).withMessage('Report date ranges cannot exceed 10 years')];
+router.get('/custom-range',[...paginationRules,dateRule('startDate'),dateRule('endDate'),query('endDate').custom((end,{req})=>end>=req.query.startDate).withMessage('endDate cannot be earlier than startDate'),query('endDate').custom((end,{req})=>(Date.parse(`${end}T00:00:00Z`)-Date.parse(`${req.query.startDate}T00:00:00Z`))<=3660*86400000).withMessage('Report date ranges cannot exceed 10 years')],validateRequest,asyncHandler(customRange));
+router.get('/',[...paginationRules,...dateRangeRules],validateRequest,asyncHandler(report));
+router.get('/:kind',[...paginationRules,...dateRangeRules,(req,res,next)=>{const aliases={'daily-sales':'daily','weekly-sales':'weekly','monthly-sales':'monthly','outstanding-credit':'outstanding','overdue-payments':'overdue'};req.params.kind=aliases[req.params.kind]||req.params.kind;return next();}],validateRequest,asyncHandler(report));
+export default router;

@@ -1,0 +1,1 @@
+import {Router} from 'express';import * as c from './legacy.controller.js';import {wrapRouteHandlers} from '../../shared/utils/routeHandlers.js';const r=Router();const h=wrapRouteHandlers(c);r.get('/summary',h.summary);r.get('/sales-trends',h.trends);r.get('/payment-priorities',h.priorities);r.get('/credit-transactions',h.recent);r.get('/',h.summary);export default r;
