@@ -249,4 +249,4 @@ Results from the last recorded `npm test` run:
 
 ## 10. Author
 
-Sharan Babu MN. Built as the practical assessment for the Software Developer Intern role at Frigga Cloud Labs.
+Suhas A. Built as the practical assessment for the Software Developer Intern role at Frigga Cloud Labs.
